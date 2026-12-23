@@ -1,6 +1,6 @@
 /* Building blocks shared by the admin pages. */
 import { useRef, useState } from 'react';
-import { TbArrowUp, TbArrowDown, TbTrash, TbPlus, TbCheck, TbAlertTriangle, TbRotate, TbUpload, TbX, TbPhoto } from 'react-icons/tb';
+import { TbArrowUp, TbArrowDown, TbTrash, TbPlus, TbCheck, TbAlertTriangle, TbRotate, TbUpload, TbX, TbPhoto, TbEye, TbEyeOff } from 'react-icons/tb';
 import { readImage } from './image';
 
 export function PageTitle({ title, sub, children }) {
@@ -35,17 +35,31 @@ export function Button({ variant = 'primary', className = '', ...props }) {
 }
 
 export function TextInput({ label, value, onChange, maxLength, placeholder, type = 'text', className = '' }) {
+  const [show, setShow] = useState(false);
+  const isPw = type === 'password';
   return (
     <label className={`block min-w-0 ${className}`}>
       {label && <span className="mb-1 block text-xs font-medium text-slate-500">{label}</span>}
-      <input
-        type={type}
-        value={value}
-        maxLength={maxLength}
-        placeholder={placeholder}
-        onChange={(e) => onChange(e.target.value)}
-        className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
-      />
+      <div className="relative">
+        <input
+          type={isPw && show ? 'text' : type}
+          value={value}
+          maxLength={maxLength}
+          placeholder={placeholder}
+          onChange={(e) => onChange(e.target.value)}
+          className={`w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100 ${isPw ? 'pr-10' : ''}`}
+        />
+        {isPw && (
+          <button
+            type="button"
+            onClick={() => setShow((s) => !s)}
+            aria-label={show ? 'Hide password' : 'Show password'}
+            className="absolute right-1 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 hover:text-slate-600"
+          >
+            {show ? <TbEyeOff /> : <TbEye />}
+          </button>
+        )}
+      </div>
     </label>
   );
 }

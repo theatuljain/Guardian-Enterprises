@@ -4,11 +4,13 @@ import {
   insuranceCategories, defaultCategoryPartners, partnersKey,
   PARTNER_POINTS_MIN, PARTNER_POINTS_MAX,
 } from '../../data/insurance';
+import { insurancePages } from '../../data/pages';
 import CompanyLogo from '../../components/CompanyLogo';
 import { siteUrl } from '../registry';
 import { PageTitle, Card, TextInput, ListEditor, Button, SaveBar } from '../ui';
 import { useEditor, requireFilled } from '../useEditor';
 import { withUniqueKeys } from '../dataset';
+import HighlightLines from '../HighlightLines';
 
 const defaultStatLabel = (slug) =>
   slug === 'life' || slug === 'term' ? 'Claim settlement ratio*'
@@ -110,6 +112,11 @@ export default function InsurancePoints() {
 
       <CategoryEditor key={slug} slug={slug} />
       <p className="mt-3 text-xs text-slate-400">Logos are matched by partner name automatically where a logo file exists; others show initials.</p>
+      {insurancePages[slug]?.stats && (
+        <div className="mt-6">
+          <HighlightLines key={slug} path={`/products/insurance/${slug}`} defaults={insurancePages[slug].stats} />
+        </div>
+      )}
     </>
   );
 }

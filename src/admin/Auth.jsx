@@ -1,6 +1,6 @@
 /* Admin sign-in, forgot-password and set-new-password screens. */
 import { useState } from 'react';
-import { TbLock, TbUser, TbArrowLeft, TbMailCheck } from 'react-icons/tb';
+import { TbLock, TbUser, TbArrowLeft, TbMailCheck, TbEye, TbEyeOff } from 'react-icons/tb';
 import infinity from '../assets/brand/infinity.png';
 import { signInWithLogin, sendReset, updatePassword } from '../services/auth';
 
@@ -23,14 +23,27 @@ function Shell({ title, sub, children }) {
   );
 }
 
-function Field({ icon: Icon, ...props }) {
+function Field({ icon: Icon, type = 'text', ...props }) {
+  const [show, setShow] = useState(false);
+  const isPw = type === 'password';
   return (
     <label className="relative block">
       {Icon && <Icon className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />}
       <input
         {...props}
-        className="w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 pr-3 text-sm text-slate-800 outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100"
+        type={isPw && show ? 'text' : type}
+        className={`w-full rounded-lg border border-slate-200 bg-white py-2.5 pl-9 text-sm text-slate-800 outline-none transition focus:border-brand-400 focus:ring-2 focus:ring-brand-100 ${isPw ? 'pr-10' : 'pr-3'}`}
       />
+      {isPw && (
+        <button
+          type="button"
+          onClick={() => setShow((s) => !s)}
+          aria-label={show ? 'Hide password' : 'Show password'}
+          className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:text-slate-600"
+        >
+          {show ? <TbEyeOff /> : <TbEye />}
+        </button>
+      )}
     </label>
   );
 }

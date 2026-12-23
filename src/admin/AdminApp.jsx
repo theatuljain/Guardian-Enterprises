@@ -33,25 +33,27 @@ import Account from './pages/Account';
 import HighlightLines from './HighlightLines';
 
 /* ---- editors chosen by page kind ---- */
-function FixedDepositsEditor({ cfg }) {
+/* Appends the page's hero highlight-lines editor below any data editor, so every
+   page's hero stats are editable from admin — whether its data is live (API) or manual. */
+function WithHero({ cfg, children }) {
   return (
     <div className="space-y-6">
-      <FdRatesAdmin />
-      <HighlightLines path={cfg.path} defaults={cfg.stats} />
+      {children}
+      {cfg.stats && <HighlightLines path={cfg.path} defaults={cfg.stats} />}
     </div>
   );
 }
 
 function editorFor(cfg) {
   switch (cfg.kind) {
-    case 'api': return <LivePage cfg={cfg} />;
-    case 'text': return <PageText cfg={cfg} />;
-    case 'fd': return <FixedDepositsEditor cfg={cfg} />;
-    case 'ipo': return <IpoList />;
-    case 'bonds': return <BondsAdmin />;
-    case 'mtf': return <MtfAdmin />;
-    case 'insurance': return <InsurancePoints />;
-    case 'loans': return <LoansAdmin />;
+    case 'api': return <LivePage cfg={cfg} />;        // LivePage already adds the hero editor
+    case 'text': return <PageText cfg={cfg} />;       // PageText already adds the hero editor
+    case 'fd': return <WithHero cfg={cfg}><FdRatesAdmin /></WithHero>;
+    case 'ipo': return <WithHero cfg={cfg}><IpoList /></WithHero>;
+    case 'bonds': return <WithHero cfg={cfg}><BondsAdmin /></WithHero>;
+    case 'mtf': return <MtfAdmin />;                  // MtfAdmin already adds the hero editor
+    case 'insurance': return <WithHero cfg={cfg}><InsurancePoints /></WithHero>;
+    case 'loans': return <WithHero cfg={cfg}><LoansAdmin /></WithHero>;
     default: return <Navigate to="/" replace />;
   }
 }

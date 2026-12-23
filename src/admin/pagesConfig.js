@@ -9,7 +9,7 @@ import { hubHeroStats } from '../data/heroStats';
     'fd' | 'ipo' | 'bonds' | 'mtf' | 'insurance' | 'loans' -> its own data editor
 */
 export const tradePagesConfig = [
-  { slug: 'stocks', label: 'Stocks', path: '/trade/stocks', kind: 'api', live: 'Live stock prices from SmartAPI / Upstox', from: 'stocks', page: tradePages.stocks },
+  { slug: 'stocks', label: 'Stocks', path: '/trade/stocks', kind: 'api', live: 'Live stock prices from SmartAPI / Upstox', from: 'stocks', page: tradePages.stocks, stats: tradePages.stocks.stats },
   { slug: 'us-stocks', label: 'US Stocks', path: '/trade/us-stocks', kind: 'api', live: 'Live US prices from Finnhub', from: 'us-stocks', page: tradePages['us-stocks'], stats: tradePages['us-stocks'].stats },
   { slug: 'intraday', label: 'Intraday', path: '/trade/intraday', kind: 'text', from: 'intraday', page: tradePages.intraday, stats: tradePages.intraday.stats },
   { slug: 'futures-options', label: 'Futures & Options', path: '/trade/futures-options', kind: 'text', from: 'futures-options', page: tradePages['futures-options'], stats: tradePages['futures-options'].stats },
