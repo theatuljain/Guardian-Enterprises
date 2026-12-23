@@ -25,3 +25,8 @@ dist-ssr
 
 # Local data from the dev API (admin changes, test leads)
 .data
+
+# Secrets / environment (never commit)
+.env
+.env.*
+!.env.example

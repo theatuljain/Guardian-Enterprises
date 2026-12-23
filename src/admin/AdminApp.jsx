@@ -1,16 +1,18 @@
 /*
-  Admin panel, served on admin.<domain> (admin.localhost:5173 in development).
+  Admin panel, served on admin.<domain> or <domain>/admin.
   The sidebar mirrors the public website so a non-technical user finds things fast.
-  No login yet: do not put it online until sign-in is added.
+  Access is protected by Supabase Auth — a signed-in admin is required (see services/auth.js).
 */
 import { useEffect, useState } from 'react';
 import { Routes, Route, NavLink, Navigate, useLocation, useParams } from 'react-router-dom';
 import {
   TbLayoutDashboard, TbUsers, TbHome, TbExternalLink, TbMenu2, TbX,
   TbArticle, TbSettings, TbInfoCircle, TbPhoto, TbChartCandle, TbBox, TbChevronRight, TbBolt,
+  TbLogout, TbUserCircle,
 } from 'react-icons/tb';
 import infinity from '../assets/brand/infinity.png';
-import { hasBackend } from '../services/content';
+import { useAuth, signOut, myUsername } from '../services/auth';
+import { LoginScreen, ResetScreen } from './Auth';
 import { siteUrl } from './registry';
 import { tradeMenu, productMenu, findTrade, findProduct } from './pagesConfig';
 import Dashboard from './pages/Dashboard';
@@ -27,6 +29,7 @@ import MtfAdmin from './pages/MtfAdmin';
 import LoansAdmin from './pages/LoansAdmin';
 import PageText from './pages/PageText';
 import LivePage from './pages/LivePage';
+import Account from './pages/Account';
 import HighlightLines from './HighlightLines';
 
 /* ---- editors chosen by page kind ---- */
@@ -154,18 +157,24 @@ function Sidebar({ onNavigate }) {
   );
 }
 
-export default function AdminApp() {
+function HeaderAccount() {
+  const [name, setName] = useState('');
+  useEffect(() => { myUsername().then((n) => n && setName(n)); }, []);
+  return (
+    <div className="ml-auto flex items-center gap-2">
+      <NavLink to="/account" className="hidden items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-100 sm:inline-flex">
+        <TbUserCircle className="text-lg" /> {name || 'Account'}
+      </NavLink>
+      <button type="button" onClick={() => signOut()} className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-2.5 py-1.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
+        <TbLogout /> Sign out
+      </button>
+    </div>
+  );
+}
+
+function AdminShell() {
   const [open, setOpen] = useState(false);
   const { pathname } = useLocation();
-
-  useEffect(() => {
-    document.title = 'Admin · Guardian Enterprises';
-    const meta = document.createElement('meta');
-    meta.name = 'robots';
-    meta.content = 'noindex, nofollow';
-    document.head.appendChild(meta);
-    return () => meta.remove();
-  }, []);
 
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -192,13 +201,8 @@ export default function AdminApp() {
             {open ? <TbX className="text-2xl" /> : <TbMenu2 className="text-2xl" />}
           </button>
           <p className="truncate font-heading font-bold text-navy">Guardian Enterprises</p>
-          <span className="ml-auto whitespace-nowrap rounded-full bg-amber-50 px-2.5 py-1 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200">{hasBackend ? 'No login yet' : 'Preview'}</span>
+          <HeaderAccount />
         </header>
-        {!hasBackend && (
-          <div className="border-b border-amber-200 bg-amber-50 px-4 py-2.5 text-center text-sm text-amber-800 sm:px-6">
-            <b>Preview mode.</b> You can explore everything here, but changes are <b>not saved yet</b> — saving and secure login start once the backend is connected.
-          </div>
-        )}
         <main className="mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8">
           <Routes>
             <Route path="/" element={<Dashboard />} />
@@ -209,6 +213,7 @@ export default function AdminApp() {
             <Route path="/about" element={<AboutAdmin />} />
             <Route path="/gallery" element={<GalleryAdmin />} />
             <Route path="/footer" element={<SiteSettings />} />
+            <Route path="/account" element={<Account />} />
             {/* legacy links from the old sidebar */}
             <Route path="/settings" element={<Navigate to="/footer" replace />} />
             <Route path="/insurance" element={<Navigate to="/products/insurance" replace />} />
@@ -222,4 +227,24 @@ export default function AdminApp() {
       </div>
     </div>
   );
+}
+
+export default function AdminApp() {
+  const { session, recovery, endRecovery } = useAuth();
+
+  useEffect(() => {
+    document.title = 'Admin · Guardian Enterprises';
+    const meta = document.createElement('meta');
+    meta.name = 'robots';
+    meta.content = 'noindex, nofollow';
+    document.head.appendChild(meta);
+    return () => meta.remove();
+  }, []);
+
+  if (recovery) return <ResetScreen onDone={endRecovery} />;
+  if (session === undefined) {
+    return <div className="grid min-h-screen place-items-center bg-navy text-sm text-silver">Loading…</div>;
+  }
+  if (!session) return <LoginScreen />;
+  return <AdminShell />;
 }

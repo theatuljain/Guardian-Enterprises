@@ -4,16 +4,16 @@
   Every editable block reads its value with useContent(key, defaultValue):
   until the admin saves something for that key, the default from the code is shown.
 
-  Data comes from API_URL/content:
-  - `npm run dev`: the local dev API (dev-api.js), shared by localhost and admin.localhost
-  - production: VITE_API_URL (the backend, once it exists). Without it, defaults are shown.
+  Storage is the Supabase `content` table (key -> jsonb value):
+  - the website reads it with the public (anon) key — anyone can read
+  - the admin writes it only while signed in — Row Level Security enforces this
+  Without Supabase configured (no env), the code defaults are shown and nothing saves.
 */
 import { useSyncExternalStore } from 'react';
+import { supabase, hasSupabase } from './supabase';
 
-export const API_URL = import.meta.env.VITE_API_URL || (import.meta.env.DEV ? '/api' : '');
-
-/** True when there is somewhere to save admin changes (dev server or a real backend). */
-export const hasBackend = !!API_URL;
+/** True when there is a backend to save admin changes to. */
+export const hasBackend = hasSupabase;
 
 let cache = {};
 const listeners = new Set();
@@ -25,11 +25,13 @@ const subscribe = (fn) => {
 
 /** Loads all saved content. Called once before the app renders, and again when the tab regains focus. */
 export async function loadContent() {
-  if (!API_URL) return;
+  if (!supabase) return;
   try {
-    const res = await fetch(`${API_URL}/content`);
-    if (!res.ok) return;
-    cache = await res.json();
+    const { data, error } = await supabase.from('content').select('key, value');
+    if (error || !data) return;
+    const next = {};
+    for (const row of data) next[row.key] = row.value;
+    cache = next;
     emit();
   } catch { /* offline or no backend: defaults stay */ }
 }
@@ -48,17 +50,19 @@ export const isCustomised = (key) => cache[key] !== undefined;
  */
 export const contentValue = (key, fallback) => cache[key] ?? fallback;
 
-/** Saves a value. Pass null to go back to the default. */
+/** Saves a value. Pass null to go back to the default. Requires a signed-in admin. */
 export async function saveContent(key, value) {
-  if (!API_URL) throw new Error('No API configured');
-  const res = await fetch(`${API_URL}/content`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ key, value }),
-  });
-  if (!res.ok) throw new Error(`Save failed (${res.status})`);
+  if (!supabase) throw new Error('No backend configured');
+  const clearing = value === null || value === undefined;
+  if (clearing) {
+    const { error } = await supabase.from('content').delete().eq('key', key);
+    if (error) throw error;
+  } else {
+    const { error } = await supabase.from('content').upsert({ key, value }, { onConflict: 'key' });
+    if (error) throw error;
+  }
   const next = { ...cache };
-  if (value === null) delete next[key];
+  if (clearing) delete next[key];
   else next[key] = value;
   cache = next;
   emit();

@@ -9,7 +9,7 @@ export default function useLeads() {
     let alive = true;
     fetchLeads()
       .then((leads) => alive && setState({ leads, loading: false, error: '' }))
-      .catch(() => alive && setState({ leads: [], loading: false, error: 'Could not load leads. Is the dev server running?' }));
+      .catch(() => alive && setState({ leads: [], loading: false, error: 'Could not load leads. Please try again.' }));
     return () => { alive = false; };
   }, [tick]);
   const reload = () => {

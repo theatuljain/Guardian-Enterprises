@@ -2,14 +2,13 @@
   Everything about leads goes through this file.
 
   leadUrl(from, item)  -> link to the common form page, e.g. /apply?from=stocks&item=HDFCBANK
-  submitLead(lead)     -> saves one lead
+  submitLead(lead)     -> saves one lead to the Supabase `leads` table (anyone may insert)
+  fetchLeads()         -> all leads, newest first (admin panel; signed-in admin only)
 
-  Leads are POSTed to API_URL/leads (see services/content.js):
-  - `npm run dev`: the local dev API, so they show in the admin panel (admin.localhost:5173)
-  - production: VITE_API_URL. Without it, leads are kept in the visitor's own browser only
-    (localStorage key `ge_leads`) and do NOT reach the team.
+  Without Supabase configured, leads are kept in the visitor's own browser only
+  (localStorage key `ge_leads`) and do NOT reach the team.
 */
-import { API_URL } from './content';
+import { supabase } from './supabase';
 
 const STORE = 'ge_leads';
 const LAST_PAGE = 'ge_last_page';
@@ -47,14 +46,32 @@ export function buildLead({ name, mobile, context, page }) {
   };
 }
 
+// The admin UI uses camelCase; the database columns are snake_case.
+const toRow = (l) => ({
+  name: l.name,
+  mobile: l.mobile,
+  source: l.source,
+  source_label: l.sourceLabel ?? null,
+  item_id: l.itemId ?? null,
+  item_name: l.itemName ?? null,
+  page: l.page ?? null,
+  created_at: l.createdAt,
+});
+const fromRow = (r) => ({
+  name: r.name,
+  mobile: r.mobile,
+  source: r.source,
+  sourceLabel: r.source_label,
+  itemId: r.item_id,
+  itemName: r.item_name,
+  page: r.page,
+  createdAt: r.created_at,
+});
+
 export async function submitLead(lead) {
-  if (API_URL) {
-    const res = await fetch(`${API_URL}/leads`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(lead),
-    });
-    if (!res.ok) throw new Error(`Lead API returned ${res.status}`);
+  if (supabase) {
+    const { error } = await supabase.from('leads').insert(toRow(lead));
+    if (error) throw new Error('Could not submit. Please try again.');
     return;
   }
   const all = JSON.parse(localStorage.getItem(STORE) || '[]');
@@ -63,9 +80,11 @@ export async function submitLead(lead) {
 
 /** All leads, newest first (admin panel). */
 export async function fetchLeads() {
-  if (!API_URL) return [];
-  const res = await fetch(`${API_URL}/leads`);
-  if (!res.ok) throw new Error(`Leads API returned ${res.status}`);
-  const all = await res.json();
-  return all.sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
+  if (!supabase) return [];
+  const { data, error } = await supabase
+    .from('leads')
+    .select('*')
+    .order('created_at', { ascending: false });
+  if (error) throw new Error(`Leads fetch failed`);
+  return (data || []).map(fromRow);
 }
