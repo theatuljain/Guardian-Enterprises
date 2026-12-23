@@ -1,5 +1,5 @@
 /*
-  Admin panel, served on admin.<domain> or <domain>/admin.
+  Admin panel, served only on the admin sub-domain (admin.<domain>; admin.localhost in dev).
   The sidebar mirrors the public website so a non-technical user finds things fast.
   Access is protected by Supabase Auth — a signed-in admin is required (see services/auth.js).
 */
