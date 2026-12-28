@@ -14,6 +14,7 @@
 */
 import fs from 'node:fs';
 import path from 'node:path';
+import { yahooQuotes } from './lib/yahoo.js';
 
 const MAX_BODY = 200 * 1024;
 
@@ -71,6 +72,11 @@ export default function devApi() {
             const lead = await body(req);
             write('leads', [...read('leads', []), lead]);
             return send(res, 201, { ok: true });
+          }
+          if (route === '/market' && req.method === 'GET') {
+            const qs = new URLSearchParams(req.url.split('?')[1] || '');
+            const symbols = (qs.get('symbols') || '').split(',').map((s) => s.trim()).filter(Boolean);
+            return send(res, 200, await yahooQuotes(symbols));
           }
           return send(res, 404, { error: 'Not found' });
         } catch {

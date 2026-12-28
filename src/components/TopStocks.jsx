@@ -43,7 +43,7 @@ export default function TopStocks() {
           );
         })}
       </div>
-      <p className="mt-6 text-center text-[11px] text-slate-400">Sample prices and index weights for illustration. This is not a recommendation to buy.</p>
+      <p className="mt-6 text-center text-[11px] text-slate-400">Prices are delayed and shown for information only. Index weights are indicative. This is not a recommendation to buy.</p>
     </Section>
   );
 }

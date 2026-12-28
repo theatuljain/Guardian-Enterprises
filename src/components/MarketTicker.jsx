@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { TbTriangleFilled, TbTriangleInvertedFilled } from 'react-icons/tb';
+import { fetchQuotes } from '../services/market';
 
-// Indicative values for display; connect to a market-data feed for live prices.
+// Fallback values for display; replaced by live data where available.
 const items = [
   ['NIFTY 50', '24,768.30', '+206.45', '+0.84%', true],
   ['SENSEX', '81,765.86', '+640.15', '+0.79%', true],
@@ -13,8 +15,39 @@ const items = [
   ['CRUDE OIL', '5,912', '-44', '-0.74%', false],
 ];
 
+// Which rows can be updated live, and their Yahoo Finance symbol.
+const YMAP = {
+  'NIFTY 50': '^NSEI',
+  SENSEX: '^BSESN',
+  'BANK NIFTY': '^NSEBANK',
+  'NIFTY IT': '^CNXIT',
+  'NIFTY MIDCAP 100': '^NSEMDCP100',
+  'INDIA VIX': '^INDIAVIX',
+  'USD/INR': 'INR=X',
+};
+
+const fmt = (n) => n.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
 export default function MarketTicker() {
-  const row = [...items, ...items];
+  const [data, setData] = useState(items);
+
+  useEffect(() => {
+    let on = true;
+    fetchQuotes(Object.values(YMAP)).then((q) => {
+      if (!on) return;
+      setData(items.map(([n, v, c, p, up]) => {
+        const y = YMAP[n] && q[YMAP[n]];
+        if (!y || y.price == null || y.prevClose == null) return [n, v, c, p, up];
+        const ch = y.price - y.prevClose;
+        const pct = y.prevClose ? (ch / y.prevClose) * 100 : 0;
+        const u = ch >= 0;
+        return [n, fmt(y.price), (u ? '+' : '-') + fmt(Math.abs(ch)), (u ? '+' : '-') + Math.abs(pct).toFixed(2) + '%', u];
+      }));
+    }).catch(() => {});
+    return () => { on = false; };
+  }, []);
+
+  const row = [...data, ...data];
   return (
     <div className="overflow-hidden border-b border-slate-200 bg-white">
       <div className="flex w-max animate-ticker">
