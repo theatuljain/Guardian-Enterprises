@@ -9,6 +9,7 @@ import CompanyLogo from '../components/CompanyLogo';
 import { productPages } from '../data/pages';
 import { leadUrl } from '../services/leads';
 import { funds, amcs, fundCategories, collections, getAmc } from '../data/funds';
+import LiveFunds from '../components/LiveFunds';
 
 const pct = (n) => `${n >= 0 ? '+' : ''}${n.toFixed(1)}%`;
 const riskColor = {
@@ -140,6 +141,8 @@ export default function MutualFunds() {
   return (
     <>
       <PageHero {...productPages['mutual-funds']} lead={{ from: 'mutual-funds' }} />
+
+      <LiveFunds />
 
       <Container className="pt-8">
         <div className="mb-6 grid items-end gap-5 lg:grid-cols-2">

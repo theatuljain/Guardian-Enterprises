@@ -106,6 +106,7 @@ export const tradePages = {
     ctaLabel: 'Start Investing',
     banner: { title: 'Own the world\'s biggest brands', sub: 'Share your details and start investing in US stocks.', label: 'Invest in US Stocks' },
     trail: [{ label: 'Trade & Invest' }, { label: 'US Stocks' }],
+    usStocks: true,
     eyebrow: 'Global investing',
     title: 'Invest in US stocks from',
     highlight: 'just $1',

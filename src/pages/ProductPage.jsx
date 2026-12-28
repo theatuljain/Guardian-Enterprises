@@ -7,6 +7,7 @@ import { fade } from '../components/ui/motion';
 import { tradePages, productPages, insurancePages, loanPages } from '../data/pages';
 import CompanyLogo from '../components/CompanyLogo';
 import TopStocks from '../components/TopStocks';
+import UsStocks from '../components/UsStocks';
 import FdRates from '../components/FdRates';
 import { leadUrl } from '../services/leads';
 import { useContent } from '../services/content';
@@ -100,6 +101,8 @@ export function ProductTemplate({ page: base }) {
       <PageHero {...page} />
 
       {page.topStocks && <TopStocks />}
+
+      {page.usStocks && <UsStocks />}
 
       {page.fdTable && <FdRates />}
 

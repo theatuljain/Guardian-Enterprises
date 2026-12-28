@@ -14,7 +14,10 @@
 */
 import fs from 'node:fs';
 import path from 'node:path';
+/* global process */
 import { yahooQuotes } from './lib/yahoo.js';
+import { twelveQuotes } from './lib/twelvedata.js';
+import { fundsLive } from './lib/mfapi.js';
 
 const MAX_BODY = 200 * 1024;
 
@@ -77,6 +80,16 @@ export default function devApi() {
             const qs = new URLSearchParams(req.url.split('?')[1] || '');
             const symbols = (qs.get('symbols') || '').split(',').map((s) => s.trim()).filter(Boolean);
             return send(res, 200, await yahooQuotes(symbols));
+          }
+          if (route === '/us' && req.method === 'GET') {
+            const qs = new URLSearchParams(req.url.split('?')[1] || '');
+            const symbols = (qs.get('symbols') || '').split(',').map((s) => s.trim()).filter(Boolean);
+            return send(res, 200, await twelveQuotes(symbols, process.env.TWELVEDATA_API_KEY));
+          }
+          if (route === '/funds' && req.method === 'GET') {
+            const qs = new URLSearchParams(req.url.split('?')[1] || '');
+            const codes = (qs.get('codes') || '').split(',').map((s) => s.trim()).filter(Boolean);
+            return send(res, 200, await fundsLive(codes));
           }
           return send(res, 404, { error: 'Not found' });
         } catch {
